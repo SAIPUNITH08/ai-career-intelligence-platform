@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 async function extractTextFromPdf(buffer: Buffer): Promise<string> {
   // pdf-parse ships a debug entry point that tries to read a local test file
   // at import time; requiring the lib entry directly avoids that.
+  // @ts-ignore - pdf-parse internal entry point has no type declarations
   const pdfParse = (await import("pdf-parse/lib/pdf-parse.js")).default;
   const data = await pdfParse(buffer);
   return data.text;
@@ -66,7 +67,10 @@ export async function POST(req: NextRequest) {
     const jobDescription = (form.get("jobDescription") as string) || "";
 
     if (!file || !jobDescription) {
-      return NextResponse.json({ error: "Resume PDF and job description are required." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Resume PDF and job description are required." },
+        { status: 400 },
+      );
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -74,20 +78,35 @@ export async function POST(req: NextRequest) {
 
     const completion = await groq.chat.completions.create({
       model: MODEL,
-      messages: [{ role: "user", content: buildAnalyzePrompt(resumeText, jobDescription) }],
+      messages: [
+        {
+          role: "user",
+          content: buildAnalyzePrompt(resumeText, jobDescription),
+        },
+      ],
       max_tokens: 1500,
     });
     const result = completion.choices[0].message.content || "";
     const score = extractAtsScore(result);
 
     const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (user && score) {
-      await logResumeScore(supabase, user.id, score, jobDescription.slice(0, 60));
+      await logResumeScore(
+        supabase,
+        user.id,
+        score,
+        jobDescription.slice(0, 60),
+      );
     }
 
     return NextResponse.json({ result, resumeText, score });
   } catch (err: any) {
-    return NextResponse.json({ error: err?.message || "Failed to analyze resume." }, { status: 500 });
+    return NextResponse.json(
+      { error: err?.message || "Failed to analyze resume." },
+      { status: 500 },
+    );
   }
 }
