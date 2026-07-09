@@ -29,7 +29,7 @@ function downloadTxt(text: string, filename: string) {
 export default function EmailPage() {
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-gray-50">✉️ AI Email Generator</h1>
+      <h1 className="text-xl sm:text-2xl font-extrabold text-gray-50">✉️ AI Email Generator</h1>
       <p className="text-gray-500 mt-1">Generate professional, personalized emails that actually get replies!</p>
 
       <Tabs defaultValue="generate" className="mt-6">

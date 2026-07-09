@@ -69,7 +69,7 @@ export default function ProfilePage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-gray-50">👤 Edit Profile</h1>
+      <h1 className="text-xl sm:text-2xl font-extrabold text-gray-50">👤 Edit Profile</h1>
       <p className="text-gray-500 mt-1">Update your name and contact details.</p>
 
       <Card className="mt-6 max-w-xl">

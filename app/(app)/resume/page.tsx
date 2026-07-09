@@ -120,7 +120,7 @@ export default function ResumePage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-gray-50">📄 Resume Analyzer</h1>
+      <h1 className="text-xl sm:text-2xl font-extrabold text-gray-50">📄 Resume Analyzer</h1>
       <p className="text-gray-500 mt-1">Upload your resume and get a strict, honest ATS score with improvement tips!</p>
 
       <div className="grid md:grid-cols-2 gap-4 mt-6">

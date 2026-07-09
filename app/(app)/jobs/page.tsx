@@ -73,7 +73,7 @@ export default function JobsPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-gray-50">🔍 Live Job Finder</h1>
+      <h1 className="text-xl sm:text-2xl font-extrabold text-gray-50">🔍 Live Job Finder</h1>
       <p className="text-gray-500 mt-1">Real jobs from Adzuna India + AI-powered market insights!</p>
 
       <Card className="mt-6">

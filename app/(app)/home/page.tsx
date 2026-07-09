@@ -61,7 +61,7 @@ export default async function HomePage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-extrabold text-gray-50">💼 AI Career Intelligence Platform</h1>
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-50">💼 AI Career Intelligence Platform</h1>
       <p className="text-xl font-bold text-gray-200 mt-3">Welcome back, {name}! 👋</p>
       <p className="text-gray-500 mt-1">Your personal AI-powered career assistant — here&apos;s your activity at a glance.</p>
 

@@ -14,7 +14,11 @@ export function Tabs({ defaultValue, children, className }: { defaultValue: stri
 }
 
 export function TabsList({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("flex gap-1 border-b border-white/10 mb-6", className)}>{children}</div>;
+  return (
+    <div className={cn("flex gap-1 border-b border-white/10 mb-6 overflow-x-auto no-scrollbar", className)}>
+      {children}
+    </div>
+  );
 }
 
 export function TabsTrigger({ value, children }: { value: string; children: ReactNode }) {
@@ -24,7 +28,7 @@ export function TabsTrigger({ value, children }: { value: string; children: Reac
     <button
       onClick={() => ctx.setValue(value)}
       className={cn(
-        "px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px transition",
+        "shrink-0 whitespace-nowrap px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold border-b-2 -mb-px transition",
         active ? "border-lime text-lime" : "border-transparent text-muted hover:text-gray-200"
       )}
     >

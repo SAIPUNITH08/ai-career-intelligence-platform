@@ -13,3 +13,24 @@ body {
 .gradient-brand {
   background: linear-gradient(135deg, #b8ff3d 0%, #65f06e 100%);
 }
+
+/* Native <select> dropdown popups are rendered by the browser, outside our
+   component tree, so the trigger's text/background classes don't reach the
+   option list. Style options directly so they stay readable on dark theme. */
+select option {
+  background-color: #1e1e2e;
+  color: #e5e7eb;
+}
+select option:checked,
+select option:hover {
+  background-color: #7c3aed;
+  color: #ffffff;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

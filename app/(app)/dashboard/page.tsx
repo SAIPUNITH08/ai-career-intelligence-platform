@@ -56,7 +56,7 @@ const TOOLTIP_STYLE = { background: "#1e1e2e", border: "1px solid rgba(255,255,2
 export default function DashboardPage() {
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-gray-50">📊 Job Market Dashboard</h1>
+      <h1 className="text-xl sm:text-2xl font-extrabold text-gray-50">📊 Job Market Dashboard</h1>
       <p className="text-gray-500 mt-1">Explore real-time AI-powered job market trends and insights!</p>
 
       <Tabs defaultValue="trends" className="mt-6">
@@ -79,50 +79,62 @@ function TrendsTab() {
     <div className="flex flex-col gap-6">
       <Card>
         <h3 className="font-bold text-gray-100 mb-4">📈 Top Job Roles in Demand — India 2026</h3>
-        <ResponsiveContainer width="100%" height={380}>
-          <ComposedChart data={TRENDS}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,.06)" />
-            <XAxis dataKey="role" tick={{ fill: "#9ca3af", fontSize: 11 }} angle={-20} textAnchor="end" height={70} />
-            <YAxis yAxisId="left" tick={{ fill: "#9ca3af", fontSize: 11 }} />
-            <YAxis yAxisId="right" orientation="right" tick={{ fill: "#9ca3af", fontSize: 11 }} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} />
-            <Legend />
-            <Bar yAxisId="left" dataKey="demand" name="Demand Score" fill="#7c3aed" radius={[4, 4, 0, 0]} />
-            <Line yAxisId="right" dataKey="growth" name="YoY Growth %" stroke="#f59e0b" strokeWidth={3} dot={{ r: 4 }} />
-          </ComposedChart>
-        </ResponsiveContainer>
+        <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="min-w-[640px] sm:min-w-0">
+            <ResponsiveContainer width="100%" height={380}>
+              <ComposedChart data={TRENDS}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,.06)" />
+                <XAxis dataKey="role" tick={{ fill: "#9ca3af", fontSize: 11 }} angle={-20} textAnchor="end" height={70} />
+                <YAxis yAxisId="left" tick={{ fill: "#9ca3af", fontSize: 11 }} />
+                <YAxis yAxisId="right" orientation="right" tick={{ fill: "#9ca3af", fontSize: 11 }} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Legend />
+                <Bar yAxisId="left" dataKey="demand" name="Demand Score" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+                <Line yAxisId="right" dataKey="growth" name="YoY Growth %" stroke="#f59e0b" strokeWidth={3} dot={{ r: 4 }} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       </Card>
 
       <Card>
         <h3 className="font-bold text-gray-100 mb-4">🏙️ Top Hiring Cities in India</h3>
-        <ResponsiveContainer width="100%" height={340}>
-          <BarChart data={CITY_DATA}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,.06)" />
-            <XAxis dataKey="city" tick={{ fill: "#9ca3af", fontSize: 11 }} />
-            <YAxis tick={{ fill: "#9ca3af", fontSize: 11 }} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} />
-            <Bar dataKey="jobs" name="Open Positions" fill="#65f06e" radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
+        <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="min-w-[520px] sm:min-w-0">
+            <ResponsiveContainer width="100%" height={340}>
+              <BarChart data={CITY_DATA}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,.06)" />
+                <XAxis dataKey="city" tick={{ fill: "#9ca3af", fontSize: 11 }} />
+                <YAxis tick={{ fill: "#9ca3af", fontSize: 11 }} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Bar dataKey="jobs" name="Open Positions" fill="#65f06e" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       </Card>
 
       <Card>
         <h3 className="font-bold text-gray-100 mb-4">📅 Monthly Job Postings Trend 2026</h3>
-        <ResponsiveContainer width="100%" height={300}>
-          <AreaChart data={POSTING_DATA}>
-            <defs>
-              <linearGradient id="postingsFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,.06)" />
-            <XAxis dataKey="month" tick={{ fill: "#9ca3af", fontSize: 11 }} />
-            <YAxis tick={{ fill: "#9ca3af", fontSize: 11 }} />
-            <Tooltip contentStyle={TOOLTIP_STYLE} />
-            <Area type="monotone" dataKey="postings" stroke="#10b981" strokeWidth={3} fill="url(#postingsFill)" />
-          </AreaChart>
-        </ResponsiveContainer>
+        <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+          <div className="min-w-[600px] sm:min-w-0">
+            <ResponsiveContainer width="100%" height={300}>
+              <AreaChart data={POSTING_DATA}>
+                <defs>
+                  <linearGradient id="postingsFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,.06)" />
+                <XAxis dataKey="month" tick={{ fill: "#9ca3af", fontSize: 11 }} />
+                <YAxis tick={{ fill: "#9ca3af", fontSize: 11 }} />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Area type="monotone" dataKey="postings" stroke="#10b981" strokeWidth={3} fill="url(#postingsFill)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       </Card>
     </div>
   );
