@@ -6,7 +6,6 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ProfileDialog } from "@/components/profile-dialog";
 
 const PAGES = [
   { slug: "home", href: "/home", label: "Home", icon: "🏠", description: "Overview" },
@@ -16,12 +15,21 @@ const PAGES = [
   { slug: "dashboard", href: "/dashboard", label: "Dashboard", icon: "📊", description: "Market trends" },
 ];
 
-export function Sidebar({ name, email }: { name: string; email: string }) {
+export function Sidebar({
+  name,
+  email,
+  onNavigate,
+  onClose,
+}: {
+  name: string;
+  email: string;
+  onNavigate?: () => void;
+  onClose?: () => void;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   const avatar = (name?.[0] || "U").toUpperCase();
 
   async function handleSignOut() {
@@ -32,15 +40,26 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
   }
 
   return (
-    <aside className="w-[260px] shrink-0 bg-[#0f1115] border-r border-white/8 min-h-screen p-4 flex flex-col">
+    <aside className="w-[260px] shrink-0 h-full bg-[#0f1115] border-r border-white/8 p-4 flex flex-col overflow-y-auto">
       <div className="flex items-center gap-3 pb-5 mb-4 border-b border-white/8 px-1">
-        <div className="w-[52px] h-[52px] rounded-2xl gradient-brand grid place-items-center text-gray-900 font-black text-sm shadow-[0_0_24px_rgba(184,255,61,.22)]">
-          AI
+        <div className="w-[52px] h-[52px] rounded-2xl gradient-brand grid place-items-center text-gray-900 shadow-[0_0_24px_rgba(184,255,61,.22)]">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+            <path d="M2 13h20" />
+          </svg>
         </div>
-        <div>
+        <div className="flex-1">
           <div className="text-gray-50 font-extrabold leading-tight">AI Career</div>
           <div className="text-[11px] font-bold tracking-widest uppercase text-gray-500 mt-0.5">Platform</div>
         </div>
+        {onClose && (
+          <button onClick={onClose} className="lg:hidden text-gray-500 hover:text-gray-200 p-1" aria-label="Close menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
+            </svg>
+          </button>
+        )}
       </div>
 
       <nav className="flex flex-col gap-1 flex-1">
@@ -50,6 +69,7 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
             <Link
               key={item.slug}
               href={item.href}
+              onClick={onNavigate}
               className={
                 "flex items-center gap-3 px-3.5 py-3 rounded-lg transition " +
                 (active
@@ -71,9 +91,10 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
 
       <div>
         <hr className="border-white/8 my-3" />
-        <button
-          onClick={() => setProfileOpen(true)}
-          className="w-full flex items-center gap-3 px-3.5 py-3 rounded-lg bg-white/[0.04] border border-white/8 hover:border-white/20 hover:bg-white/[0.07] transition text-left"
+        <Link
+          href="/profile"
+          onClick={onNavigate}
+          className="w-full flex items-center gap-3 px-3.5 py-3 rounded-lg bg-white/[0.04] border border-white/8 hover:border-white/20 hover:bg-white/[0.07] transition"
         >
           <div className="w-[34px] h-[34px] rounded-full shrink-0 grid place-items-center text-white font-bold text-sm bg-gradient-to-br from-violet to-violet-light">
             {avatar}
@@ -82,7 +103,7 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
             <div className="text-gray-200 text-sm font-semibold leading-tight truncate">{name}</div>
             <div className="text-gray-400 text-xs truncate max-w-[155px]">{email}</div>
           </div>
-        </button>
+        </Link>
         <Button variant="danger" full className="mt-2" onClick={() => setConfirmOpen(true)}>
           🚪 Sign Out
         </Button>
@@ -110,8 +131,6 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
           </button>
         </div>
       </Dialog>
-
-      <ProfileDialog open={profileOpen} onClose={() => setProfileOpen(false)} />
     </aside>
   );
 }

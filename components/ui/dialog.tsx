@@ -1,5 +1,6 @@
 "use client";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 export function Dialog({
   open,
@@ -12,8 +13,14 @@ export function Dialog({
   onClose?: () => void;
   align?: "center" | "left";
 }) {
-  if (!open) return null;
-  return (
+  // Mount check: document.body isn't available during SSR, and portalling
+  // before hydration would cause a mismatch — so we wait for the client.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!open || !mounted) return null;
+
+  return createPortal(
     <div className="fixed inset-0 z-[9998] flex items-center justify-center">
       <div className="absolute inset-0 bg-black/55" onClick={onClose} />
       <div
@@ -33,6 +40,7 @@ export function Dialog({
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

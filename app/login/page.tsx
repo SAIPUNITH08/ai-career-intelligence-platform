@@ -59,8 +59,12 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex w-14 h-14 rounded-2xl gradient-brand items-center justify-center font-black text-lg text-gray-900 shadow-[0_0_24px_rgba(184,255,61,.25)] mb-3">
-            AI
+          <div className="inline-flex w-14 h-14 rounded-2xl gradient-brand items-center justify-center text-gray-900 shadow-[0_0_24px_rgba(184,255,61,.25)] mb-3">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="2" y="7" width="20" height="14" rx="2" />
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+              <path d="M2 13h20" />
+            </svg>
           </div>
           <div className="text-2xl font-extrabold text-gray-50">AI Career Platform</div>
           <div className="text-gray-500 text-sm mt-1">Your personalized AI-powered career assistant</div>
