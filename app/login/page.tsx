@@ -90,6 +90,11 @@ export default function LoginPage() {
             <div>
               <Label>Password</Label>
               <Input type="password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <div className="text-right mt-1.5">
+                <a href="/auth/forgot-password" className="text-xs text-gray-400 hover:text-gray-200 transition-colors">
+                  Forgot password?
+                </a>
+              </div>
             </div>
             <Button type="submit" variant="primary" full disabled={loading}>
               {loading ? "Signing in..." : "Sign In"}
