@@ -1,4 +1,3 @@
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/app-shell";
 import { getDisplayName } from "@/lib/profile";
@@ -9,14 +8,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Belt-and-suspenders: middleware already redirects unauthenticated users,
-  // but guard here too in case this layout is ever reached directly.
-  if (!user) redirect("/login");
-
-  const name = getDisplayName(user);
+  // Public-first — no redirect. Pass user (or null) to shell.
+  const name = user ? getDisplayName(user) : null;
 
   return (
-    <AppShell name={name} email={user.email || ""}>
+    <AppShell name={name} email={user?.email ?? null}>
       {children}
     </AppShell>
   );

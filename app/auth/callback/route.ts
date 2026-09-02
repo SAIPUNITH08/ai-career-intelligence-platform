@@ -6,6 +6,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
   const next = searchParams.get('next') ?? '/home'
+  const type = searchParams.get('type')
 
   if (code) {
     const cookieStore = await cookies()
@@ -17,16 +18,20 @@ export async function GET(request: NextRequest) {
           getAll() { return cookieStore.getAll() },
           setAll(cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[]) {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options))
+              cookieStore.set(name, value, options as Parameters<typeof cookieStore.set>[2]))
           },
         },
       }
     )
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
+      // If password recovery, go to reset page
+      if (type === 'recovery' || next === '/auth/reset-password') {
+        return NextResponse.redirect(`${origin}/auth/reset-password`)
+      }
       return NextResponse.redirect(`${origin}${next}`)
     }
   }
 
-  return NextResponse.redirect(`${origin}/auth/login?error=confirmation_failed`)
+  return NextResponse.redirect(`${origin}/auth/login?error=link_expired`)
 }

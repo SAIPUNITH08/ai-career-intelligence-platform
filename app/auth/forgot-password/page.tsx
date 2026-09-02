@@ -18,13 +18,25 @@ export default function ForgotPassword() {
     setLoading(true);
     setError("");
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError("Please enter a valid email address.");
+      setLoading(false);
+      return;
+    }
+
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
+      redirectTo: `https://aicareer-intelligence-platform.vercel.app/auth/callback?next=/auth/reset-password`,
     });
 
     if (error) {
-      setError(error.message);
+      if (error.message.includes("rate limit")) {
+        setError("Too many requests. Please wait a few minutes and try again.");
+      } else {
+        setError(error.message);
+      }
     } else {
+      // Always show sent — Supabase doesn't reveal if email exists (security)
       setSent(true);
     }
     setLoading(false);
@@ -33,7 +45,7 @@ export default function ForgotPassword() {
   return (
     <div style={{ minHeight: "100vh", background: "#0a0a0a", display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
       <div style={{ width: "100%", maxWidth: 420, background: "#131313", border: "1px solid #232323", borderRadius: 16, padding: "2.5rem" }}>
-        
+
         <div style={{ textAlign: "center", marginBottom: "2rem" }}>
           <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>🔑</div>
           <h1 style={{ fontSize: "1.4rem", fontWeight: 700, color: "#f5f3ff", marginBottom: "0.4rem" }}>Forgot Password?</h1>

@@ -1,37 +1,57 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { createBrowserClient } from "@supabase/ssr";
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
-  const supabase = createClient();
+  const searchParams = useSearchParams();
+  const supabase = createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
 
-  const [tab, setTab] = useState<"signin" | "signup">("signin");
+  const [tab, setTab] = useState<"signin" | "signup">(
+    searchParams.get("tab") === "signup" ? "signup" : "signin"
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [signupSuccess, setSignupSuccess] = useState(false);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [name, setName] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  useEffect(() => {
+    if (searchParams.get("tab") === "signup") setTab("signup");
+  }, [searchParams]);
+
+  const resetForm = () => {
+    setEmail(""); setPassword(""); setName("");
+    setNewEmail(""); setNewPassword(""); setConfirmPassword("");
+    setError(""); setSignupSuccess(false);
+  };
 
   async function handleSignIn(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     if (!email || !password) return setError("Please fill in all fields.");
     setLoading(true);
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
-    if (error || !data.user) return setError(error?.message || "Invalid email or password.");
+    if (error) {
+      if (error.message.includes("Invalid login credentials"))
+        return setError("Incorrect email or password. Please try again.");
+      if (error.message.includes("Email not confirmed"))
+        return setError("Please confirm your email first. Check your inbox and spam folder.");
+      if (error.message.includes("rate limit"))
+        return setError("Too many attempts. Please wait a few minutes.");
+      return setError(error.message);
+    }
     router.push("/home");
     router.refresh();
   }
@@ -39,103 +59,135 @@ export default function LoginPage() {
   async function handleSignUp(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (!name || !newEmail || !newPassword) return setError("Please fill in all fields.");
-    if (newPassword !== confirmPassword) return setError("Passwords do not match.");
-    if (newPassword.length < 6) return setError("Password must be at least 6 characters.");
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!name || !newEmail || !newPassword || !confirmPassword)
+      return setError("Please fill in all fields.");
+    if (!emailRegex.test(newEmail))
+      return setError("Please enter a valid email address.");
+    if (newPassword.length < 6)
+      return setError("Password must be at least 6 characters.");
+    if (newPassword !== confirmPassword)
+      return setError("Passwords do not match.");
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email: newEmail,
       password: newPassword,
-      options: { data: { display_name: name } },
+      options: {
+        data: { full_name: name },
+        emailRedirectTo: `https://aicareer-intelligence-platform.vercel.app/auth/callback`,
+      },
     });
     setLoading(false);
-    if (error || !data.user) return setError(error?.message || "Sign-up failed. Try a different email.");
-    setEmail(newEmail);
+    if (error) {
+      if (error.message.includes("already registered") || error.message.includes("User already registered"))
+        return setError("An account with this email already exists. Please sign in instead.");
+      if (error.message.includes("rate limit"))
+        return setError("Too many attempts. Please wait a few minutes.");
+      return setError(error.message);
+    }
+    if (data?.user && data.user.identities?.length === 0)
+      return setError("An account with this email already exists. Please sign in or check your inbox for the confirmation link.");
     setSignupSuccess(true);
     setTab("signin");
   }
 
+  const inp: React.CSSProperties = {
+    width: "100%", padding: "0.72rem 1rem",
+    background: "#0d0d0d", border: "1px solid #232323",
+    borderRadius: 10, color: "#f5f3ff", fontSize: "0.88rem",
+    outline: "none", fontFamily: "inherit",
+  };
+  const lbl: React.CSSProperties = {
+    fontSize: "0.75rem", color: "#6b6b75",
+    fontWeight: 600, display: "block", marginBottom: "0.4rem",
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex w-14 h-14 rounded-2xl gradient-brand items-center justify-center text-gray-900 shadow-[0_0_24px_rgba(184,255,61,.25)] mb-3">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="2" y="7" width="20" height="14" rx="2" />
-              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-              <path d="M2 13h20" />
-            </svg>
+    <div style={{ minHeight: "100vh", background: "#0a0a0a", display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem" }}>
+      <div style={{ width: "100%", maxWidth: 420 }}>
+
+        {/* Logo */}
+        <div style={{ textAlign: "center", marginBottom: "2rem" }}>
+          <div style={{ width: 48, height: 48, borderRadius: 12, background: "linear-gradient(135deg,#1a1530,#2d1f4d)", border: "1.5px solid #7c5cff", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 0.9rem", boxShadow: "0 0 18px rgba(124,92,255,0.25)" }}>
+            <span style={{ fontSize: "0.85rem", fontWeight: 900, color: "#a78bfa", fontFamily: "monospace" }}>AI</span>
           </div>
-          <div className="text-2xl font-extrabold text-gray-50">AI Career Platform</div>
-          <div className="text-gray-500 text-sm mt-1">Your personalized AI-powered career assistant</div>
+          <div style={{ fontSize: "1.4rem", fontWeight: 800, color: "#f5f3ff" }}>AI Career Platform</div>
+          <div style={{ fontSize: "0.82rem", color: "#6b6b75", marginTop: "0.3rem" }}>Your AI-powered career intelligence hub</div>
         </div>
 
-        {tab === "signin" ? (
-          <form onSubmit={handleSignIn} className="bg-panel border border-white/8 rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-bold text-gray-100">🔑 Sign In</h2>
-            {signupSuccess && (
-              <div className="text-sm rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-3 py-2">
-                ✅ Account created! Sign in to continue.
+        <div style={{ background: "#131313", border: "1px solid #232323", borderRadius: 18, padding: "2rem", boxShadow: "0 20px 60px rgba(0,0,0,0.4)" }}>
+
+          {/* Tabs */}
+          <div style={{ display: "flex", background: "#0d0d0d", borderRadius: 10, padding: "0.28rem", marginBottom: "1.75rem" }}>
+            {(["signin", "signup"] as const).map(t => (
+              <button key={t} onClick={() => { setTab(t); resetForm(); }} style={{
+                flex: 1, padding: "0.6rem", borderRadius: 8, border: "none", cursor: "pointer",
+                background: tab === t ? "#7c5cff" : "transparent",
+                color: tab === t ? "#fff" : "#6b6b75",
+                fontSize: "0.85rem", fontWeight: tab === t ? 700 : 400, transition: "all 0.2s",
+              }}>{t === "signin" ? "Sign In" : "Create Account"}</button>
+            ))}
+          </div>
+
+          {signupSuccess && (
+            <div style={{ padding: "0.85rem 1rem", background: "rgba(74,222,128,0.08)", border: "1px solid rgba(74,222,128,0.2)", borderRadius: 10, color: "#4ade80", fontSize: "0.82rem", marginBottom: "1.25rem", lineHeight: 1.5 }}>
+              ✅ Account created! Check your email (and spam folder) to confirm your account, then sign in.
+            </div>
+          )}
+
+          {error && (
+            <div style={{ padding: "0.85rem 1rem", background: "rgba(248,113,113,0.08)", border: "1px solid rgba(248,113,113,0.25)", borderRadius: 10, color: "#f87171", fontSize: "0.82rem", marginBottom: "1.25rem", lineHeight: 1.5 }}>
+              ❌ {error}
+            </div>
+          )}
+
+          {tab === "signin" ? (
+            <form onSubmit={handleSignIn} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div><label style={lbl}>Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" style={inp} /></div>
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
+                  <label style={{ ...lbl, marginBottom: 0 }}>Password</label>
+                  <a href="/auth/forgot-password" style={{ fontSize: "0.75rem", color: "#7c5cff", textDecoration: "none" }}>Forgot password?</a>
+                </div>
+                <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Your password" style={inp} />
               </div>
-            )}
-            {error && (
-              <div className="text-sm rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 px-3 py-2">
-                {error}
-              </div>
-            )}
-            <div>
-              <Label>Email</Label>
-              <Input type="email" placeholder="Enter your email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-            <div>
-              <Label>Password</Label>
-              <Input type="password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
-              <div className="text-right mt-1.5">
-                <a href="/auth/forgot-password" className="text-xs text-gray-400 hover:text-gray-200 transition-colors">
-                  Forgot password?
-                </a>
-              </div>
-            </div>
-            <Button type="submit" variant="primary" full disabled={loading}>
-              {loading ? "Signing in..." : "Sign In"}
-            </Button>
-            <Button type="button" variant="ghost" full onClick={() => { setError(""); setTab("signup"); }}>
-              Don&apos;t have an account? Create one →
-            </Button>
-          </form>
-        ) : (
-          <form onSubmit={handleSignUp} className="bg-panel border border-white/8 rounded-xl p-6 space-y-4">
-            <h2 className="text-lg font-bold text-gray-100">✨ Create Account</h2>
-            {error && (
-              <div className="text-sm rounded-lg bg-red-500/10 border border-red-500/30 text-red-400 px-3 py-2">
-                {error}
-              </div>
-            )}
-            <div>
-              <Label>Your Name</Label>
-              <Input placeholder="Enter your name" value={name} onChange={(e) => setName(e.target.value)} />
-            </div>
-            <div>
-              <Label>Email</Label>
-              <Input type="email" placeholder="Enter your email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
-            </div>
-            <div>
-              <Label>Password</Label>
-              <Input type="password" placeholder="Min 6 characters" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-            </div>
-            <div>
-              <Label>Confirm Password</Label>
-              <Input type="password" placeholder="Repeat password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
-            </div>
-            <Button type="submit" variant="primary" full disabled={loading}>
-              {loading ? "Creating your account..." : "Create Account"}
-            </Button>
-            <Button type="button" variant="ghost" full onClick={() => { setError(""); setTab("signin"); }}>
-              Already have an account? Sign In →
-            </Button>
-          </form>
-        )}
+              <button type="submit" disabled={loading} style={{ width: "100%", padding: "0.88rem", borderRadius: 11, border: "none", background: loading ? "#2a2a2a" : "#7c5cff", color: loading ? "#6b6b75" : "#fff", fontSize: "0.92rem", fontWeight: 700, cursor: "pointer", marginTop: "0.25rem" }}>
+                {loading ? "Signing in..." : "Sign In →"}
+              </button>
+              <p style={{ textAlign: "center", fontSize: "0.82rem", color: "#6b6b75", marginTop: "0.25rem" }}>
+                Don&apos;t have an account?{" "}
+                <button type="button" onClick={() => { setTab("signup"); resetForm(); }} style={{ background: "none", border: "none", color: "#7c5cff", cursor: "pointer", fontSize: "0.82rem", fontWeight: 600 }}>Sign up free</button>
+              </p>
+            </form>
+          ) : (
+            <form onSubmit={handleSignUp} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div><label style={lbl}>Your Name</label><input value={name} onChange={e => setName(e.target.value)} placeholder="Sai Punith" style={inp} /></div>
+              <div><label style={lbl}>Email</label><input type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)} placeholder="you@example.com" style={inp} /></div>
+              <div><label style={lbl}>Password</label><input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Min 6 characters" style={inp} /></div>
+              <div><label style={lbl}>Confirm Password</label><input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Repeat password" style={inp} /></div>
+              <button type="submit" disabled={loading} style={{ width: "100%", padding: "0.88rem", borderRadius: 11, border: "none", background: loading ? "#2a2a2a" : "#7c5cff", color: loading ? "#6b6b75" : "#fff", fontSize: "0.92rem", fontWeight: 700, cursor: "pointer", marginTop: "0.25rem" }}>
+                {loading ? "Creating account..." : "Create Account →"}
+              </button>
+              <p style={{ textAlign: "center", fontSize: "0.82rem", color: "#6b6b75", marginTop: "0.25rem" }}>
+                Already have an account?{" "}
+                <button type="button" onClick={() => { setTab("signin"); resetForm(); }} style={{ background: "none", border: "none", color: "#7c5cff", cursor: "pointer", fontSize: "0.82rem", fontWeight: 600 }}>Sign in</button>
+              </p>
+            </form>
+          )}
+        </div>
+
+        <p style={{ textAlign: "center", marginTop: "1.25rem", fontSize: "0.72rem", color: "#3a3a3a" }}>
+          © 2026 AI Career Intelligence Platform
+        </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginContent />
+    </Suspense>
   );
 }
